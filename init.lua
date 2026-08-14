@@ -389,6 +389,27 @@ vim.cmd([[
 	cnoreabbrev <expr> split &buftype == 'terminal' ? 'split \| terminal' : 'split'
 ]])
 
+local function split_terminal_aware(split_cmd)
+	return function()
+		local count = vim.v.count > 0 and vim.v.count or ""
+		if vim.bo.buftype == "terminal" then
+			vim.cmd(count .. split_cmd .. " | terminal")
+		else
+			vim.cmd(count .. split_cmd)
+		end
+	end
+end
+
+for lhs, split_cmd in pairs({
+	["<C-w>v"] = "vsplit",
+	["<C-w><C-v>"] = "vsplit",
+	["<C-w>s"] = "split",
+	["<C-w><C-s>"] = "split",
+	["<C-w>S"] = "split",
+}) do
+	vim.keymap.set("n", lhs, split_terminal_aware(split_cmd), { desc = "Split (nova instância se terminal)" })
+end
+
 -- TIP: Disable arrow keys in normal mode
 -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
 -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
