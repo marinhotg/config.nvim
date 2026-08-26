@@ -425,6 +425,23 @@ vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right win
 vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
 
+-- `:resize` grows the current window; <C-w>+ and <C-w>> grow it at the expense
+-- of the neighbour, which flips the felt direction depending on the split side.
+vim.keymap.set("n", "<M-k>", "<cmd>resize +3<CR>", { desc = "Aumentar a altura da janela" })
+vim.keymap.set("n", "<M-j>", "<cmd>resize -3<CR>", { desc = "Diminuir a altura da janela" })
+vim.keymap.set("n", "<M-l>", "<cmd>vertical resize +5<CR>", { desc = "Alargar a janela" })
+vim.keymap.set("n", "<M-h>", "<cmd>vertical resize -5<CR>", { desc = "Afinar a janela" })
+
+-- netrw binds <C-l> to its listing refresh, which blocks moving right out of it.
+-- Window motion wins; refresh moves to <F5>.
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = "netrw",
+	callback = function(event)
+		vim.keymap.set("n", "<F5>", "<Plug>NetrwRefresh", { buffer = event.buf, remap = true })
+		vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { buffer = event.buf, desc = "Move focus to the right window" })
+	end,
+})
+
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
 -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
 -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
