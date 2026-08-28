@@ -79,6 +79,33 @@ return {
 				end,
 			})
 
+			-- No <nowait> on <leader>s: it would shadow the global <leader>s* telescope
+			-- maps inside SQL buffers. The cost is one timeoutlen before it fires.
+			vim.api.nvim_create_autocmd("FileType", {
+				pattern = { "sql", "mysql", "plsql" },
+				callback = function(ev)
+					vim.keymap.set({ "n", "v" }, "<leader>s", "<Plug>(DBUI_ExecuteQuery)", {
+						buffer = ev.buf,
+						remap = true,
+						desc = "Rodar a query",
+					})
+					vim.keymap.set("n", "<leader>w", "<Plug>(DBUI_SaveQuery)", {
+						buffer = ev.buf,
+						remap = true,
+						desc = "Salvar a query",
+					})
+				end,
+			})
+
+			-- The result buffer folds one fold per result set and only opens the one
+			-- under the cursor, hiding the rows behind a `+-- N lines:`.
+			vim.api.nvim_create_autocmd("FileType", {
+				pattern = "dbout",
+				callback = function()
+					vim.wo.foldenable = false
+				end,
+			})
+
 			-- The drawer binds <C-j>/<C-k> to first/last sibling, shadowing window motion.
 			vim.api.nvim_create_autocmd("FileType", {
 				pattern = "dbui",
