@@ -1163,6 +1163,25 @@ require("lazy").setup({
 						},
 					},
 				},
+				-- C / C++ language server
+				clangd = {
+					cmd = {
+						"clangd",
+						"--background-index",
+						"--clang-tidy",
+						"--header-insertion=iwyu",
+						"--completion-style=detailed",
+						"--function-arg-placeholders",
+						-- Sem compile_commands.json, cai nestas flags (pthread/OpenMP dos
+						-- exercicios de HPC nao viram erro de include/macro)
+						"--fallback-style=llvm",
+					},
+					init_options = {
+						usePlaceholders = true,
+						completeUnimported = true,
+						clangdFileStatus = true,
+					},
+				},
 			}
 
 			-- Configuração simples do rust-analyzer com cargo check desabilitado
@@ -1234,6 +1253,8 @@ require("lazy").setup({
 			end,
 			formatters_by_ft = {
 				lua = { "stylua" },
+				c = { "clang_format" },
+				cpp = { "clang_format" },
 				json = { "jq" },
 				javascript = { "prettierd", "prettier", stop_after_first = true },
 				javascriptreact = { "prettierd", "prettier", stop_after_first = true },
@@ -1510,6 +1531,7 @@ require("lazy").setup({
 			ensure_installed = {
 				"bash",
 				"c",
+				"cpp",
 				"diff",
 				"html",
 				"javascript",
