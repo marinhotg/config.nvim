@@ -442,6 +442,37 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+-- Tabs: <Tab>/<S-Tab> cycle tabs. In terminals without extended keys, <Tab> and
+-- <C-i> are the same keycode, so this also takes over <C-i> (jump forward).
+vim.keymap.set("n", "<Tab>", "<cmd>tabnext<CR>", { desc = "Próxima aba" })
+vim.keymap.set("n", "<S-Tab>", "<cmd>tabprevious<CR>", { desc = "Aba anterior" })
+
+-- Tabline shows t:tabname when set, else the active window's file name.
+function _G.custom_tabline()
+	local s = ""
+	local current = vim.fn.tabpagenr()
+	for i, tab in ipairs(vim.api.nvim_list_tabpages()) do
+		local ok, name = pcall(vim.api.nvim_tabpage_get_var, tab, "tabname")
+		if not ok or name == "" then
+			local buf = vim.fn.tabpagebuflist(i)[vim.fn.tabpagewinnr(i)]
+			name = vim.fn.fnamemodify(vim.fn.bufname(buf), ":t")
+			if name == "" then
+				name = "[Sem nome]"
+			end
+		end
+		s = s .. (i == current and "%#TabLineSel#" or "%#TabLine#")
+		s = s .. "%" .. i .. "T " .. i .. ": " .. name .. " "
+	end
+	return s .. "%#TabLineFill#%T"
+end
+vim.o.tabline = "%!v:lua.custom_tabline()"
+
+-- :TabRename <nome> names the current tab; without an argument it goes back to the file name.
+vim.api.nvim_create_user_command("TabRename", function(opts)
+	vim.t.tabname = opts.args
+	vim.cmd.redrawtabline()
+end, { nargs = "?", desc = "Renomear a aba atual" })
+
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
 -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
 -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
@@ -453,12 +484,16 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
+--  See `:help vim.hl.hl_op()` (replaces the deprecated `vim.hl.on_yank()` on Nvim 0.13+)
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight when yanking (copying) text",
 	group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
 	callback = function()
-		vim.hl.on_yank()
+		if vim.hl.hl_op then
+			vim.hl.hl_op()
+		else
+			vim.hl.on_yank()
+		end
 	end,
 })
 
@@ -854,6 +889,7 @@ require("lazy").setup({
 				{ "<leader>s", group = "[S]earch" },
 				{ "<leader>t", group = "[T]oggle" },
 				{ "<leader>g", group = "[G]it" },
+				{ "<leader>j", group = "[J]ava" },
 				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
 			},
 		},
@@ -1205,6 +1241,8 @@ require("lazy").setup({
 
 			require("mason-lspconfig").setup({
 				ensure_installed = vim.tbl_keys(servers),
+				-- jdtls sobe pelo nvim-jdtls (lua/custom/plugins/java.lua), não pelo vim.lsp.enable
+				automatic_enable = { exclude = { "jdtls" } },
 			})
 
 			for server_name, server_opts in pairs(servers) do
@@ -1540,6 +1578,7 @@ require("lazy").setup({
 				"cpp",
 				"diff",
 				"html",
+				"java",
 				"javascript",
 				"jsdoc",
 				"lua",
